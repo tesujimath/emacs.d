@@ -27,7 +27,11 @@
       ((:right-align t) (:sort <)))
      ("B>U" 3 magit-repolist-column-unpushed-to-upstream
       ((:right-align t) (:sort <)))
-     ("Path" 99 magit-repolist-column-path nil))))
+     ("Path" 99 magit-repolist-column-path nil)))
+  :config
+  ;; transient/ is gitignored, so set this here rather than with C-x C-s
+  (with-eval-after-load 'magit-sequence
+    (oset (get 'magit-cherry-pick 'transient--prefix) value '("-x"))))
 
 (use-package git-timemachine
   :defer t)
