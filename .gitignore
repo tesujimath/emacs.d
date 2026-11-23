@@ -46,3 +46,6 @@ eln-cache/
 /org-clock-save.el
 /agent-recall/
 /bookmarks.eld
+/places.eld
+/projects.eld
+/recentf.eld
