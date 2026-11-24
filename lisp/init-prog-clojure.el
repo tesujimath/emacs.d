@@ -4,8 +4,28 @@
 
 ;;; Code:
 
+(defconst tesujimath/clojure-project-markers
+  '("deps.edn" "bb.edn" "project.clj" "shadow-cljs.edn"))
+
+;; Root Clojure projects at their project file rather than the VC root, so that
+;; clojure-lsp doesn't watch every directory of a large non-Clojure monorepo.
+(with-eval-after-load 'project
+  (dolist (marker tesujimath/clojure-project-markers)
+    (add-to-list 'project-vc-extra-root-markers marker)))
+
+(defun tesujimath/clojure-in-project-p ()
+  "Non-nil if the current file has a Clojure project file above it."
+  (when-let* ((file (buffer-file-name)))
+    (seq-some (lambda (marker) (locate-dominating-file file marker))
+              tesujimath/clojure-project-markers)))
+
+(defun tesujimath/clojure-eglot-ensure ()
+  "Start eglot, except for standalone scripts where the project root would be wrong."
+  (when (tesujimath/clojure-in-project-p)
+    (eglot-ensure)))
+
 (use-package clojure-ts-mode
-  :hook ((clojure-ts-mode . eglot-ensure))
+  :hook ((clojure-ts-mode . tesujimath/clojure-eglot-ensure))
   :custom
   (clojure-ts-docstring-fill-column 120)
   (clojure-ts-directory-prefixes '("^\\(?:[^/]+/\\)*clj[csxd]*/" "src/")))
