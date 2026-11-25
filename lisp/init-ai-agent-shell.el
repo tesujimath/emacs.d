@@ -14,7 +14,7 @@
   (agent-shell-context-sources '(region))
 
   :hook
-  ((agent-shell-mode-hook . agent-recall-track-sessions))
+  ((agent-shell-mode . agent-recall-track-sessions))
 
   :bind (:map agent-shell-mode-map
               ("C-c C-f" . agent-shell-prompt-compose))
