@@ -42,7 +42,13 @@
                                         msys-dirs)
                                 (list (getenv "PATH")))
                         path-separator))
-        (setenv "MSYSTEM" (upcase msystem))))))
+        (setenv "MSYSTEM" (upcase msystem))
+        ;; Emacs copied SHELL into `shell-file-name' before this file ran, so
+        ;; setting the environment alone isn't enough.
+        (let ((bash (expand-file-name "usr/bin/bash.exe" root)))
+          (when (file-executable-p bash)
+            (setq shell-file-name bash)
+            (setenv "SHELL" (subst-char-in-string ?/ ?\\ bash))))))))
 
 ;; Local Variables:
 ;; no-byte-compile: t
