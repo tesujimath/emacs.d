@@ -120,5 +120,16 @@
 ;; no backup files thanks
 (setq make-backup-files nil)
 
+(defun my/copy-buffer-name (&optional full-path)
+  "Copy the current buffer's name to the kill ring.
+With prefix arg FULL-PATH, copy the visited file's full path instead."
+  (interactive "P")
+  (let ((name (if full-path
+                  (or buffer-file-name (user-error "Buffer is not visiting a file"))
+                (buffer-name))))
+    (kill-new name)
+    (message "Copied: %s" name)))
+(global-set-key (kbd "C-c b n") #'my/copy-buffer-name)
+
 (provide 'init-quality-of-life)
 ;;; init-quality-of-life.el ends here
