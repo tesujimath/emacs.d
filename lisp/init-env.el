@@ -36,6 +36,7 @@
             "DOCKER_HOST"
             ;; for agent-shell:
             "MODELHUB_QWEN_APIKEY" "MODELHUB_AWS_BEDROCK_APIKEY"
+            "LOCALHOST_OMLX_APIKEY"
             ;; these from exec-path-from-shell README:
             ;; "SSH_AUTH_SOCK" "SSH_AGENT_PID" "GPG_AGENT_INFO" "LANG" "LC_CTYPE" "NIX_SSL_CERT_FILE" "NIX_PATH"
             ))
