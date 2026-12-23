@@ -11,13 +11,6 @@
   :custom
   (magit-diff-refine-hunk 'all)
   (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1)
-  (magit-repository-directories
-   '(("~/home.nix" . 0)
-     ("~/.emacs.d" . 0)
-     ("~/mobile/notes" . 0)
-     ("~/vc/sysconfig/nixos" . 0)
-     ("~/vc/sysconfig/nix-darwin" . 0)
-     ("~/vc/tesujimath" . 1)))
   (magit-repolist-columns
    '(("Name" 25 magit-repolist-column-ident nil)
      ("Version" 25 magit-repolist-column-version
