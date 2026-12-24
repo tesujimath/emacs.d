@@ -2,7 +2,7 @@
 
 ;;; Commentary:
 
-;; Agents that run in the agent-sandbox (~/vc/smartly/agent-sandbox.nix).
+;; Agents that run in the agent-sandbox (github:tesujimath/agent-sandbox.nix).
 ;;
 ;; agent-shell serves fs/read_text_file and fs/write_text_file for any path on
 ;; the Mac, whatever capabilities it advertised, and anything in the container
@@ -12,8 +12,7 @@
 
 ;;; Code:
 
-(defvar tesujimath/agent-sandbox-command
-  (list "nix" "run" (expand-file-name "~/vc/smartly/agent-sandbox.nix") "--")
+(defvar tesujimath/agent-sandbox-command (list "agent-sandbox")
   "Command and parameters that run the agent-sandbox launcher.")
 
 (defconst tesujimath/agent-sandbox-identifiers '(dirge-sandbox dirge-sandbox-open)
@@ -85,7 +84,7 @@ WITH-RW are lists of extra repos to mount read-only and writable."
                                 (mapcan (lambda (dir) (list "--with-rw" dir)) with-rw)
                                 (list (expand-file-name (agent-shell-cwd))))
         :context-buffer buffer)))
-   :install-instructions "Needs nix and ~/vc/smartly/agent-sandbox.nix."))
+   :install-instructions "Needs agent-sandbox on the PATH, from github:tesujimath/agent-sandbox.nix."))
 
 (defun tesujimath/agent-shell-dirge-sandbox-start-agent (&optional ask)
   "Start dirge in the agent-sandbox.
