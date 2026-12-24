@@ -49,9 +49,20 @@
   (and (fboundp 'agent-shell--on-request)
        (advice-member-p #'tesujimath/agent-sandbox-guard 'agent-shell--on-request)))
 
-(defun tesujimath/agent-shell-dirge-sandbox-make-agent-config (&optional open)
+(defvar tesujimath/agent-sandbox-root (expand-file-name "~/vc/smartly")
+  "The directory the agent-sandbox VM mounts.  Every repo must be under it.")
+
+(defun tesujimath/agent-sandbox-repos ()
+  "Return the names of the git repos under `tesujimath/agent-sandbox-root'."
+  (seq-filter (lambda (name)
+                (file-directory-p
+                 (expand-file-name ".git" (expand-file-name name tesujimath/agent-sandbox-root))))
+              (directory-files tesujimath/agent-sandbox-root nil "\\`[^.]")))
+
+(defun tesujimath/agent-shell-dirge-sandbox-make-agent-config (&optional open with with-rw)
   "Create a config for dirge in the agent-sandbox.
-With OPEN, the sandbox allows the whole public internet."
+With OPEN, the sandbox allows the whole public internet.  WITH and
+WITH-RW are lists of extra repos to mount read-only and writable."
   (agent-shell-make-agent-config
    :identifier (if open 'dirge-sandbox-open 'dirge-sandbox)
    :mode-line-name (if open "Dirge[open]" "Dirge[sandbox]")
@@ -70,16 +81,30 @@ With OPEN, the sandbox allows the whole public internet."
         :command-params (append (cdr tesujimath/agent-sandbox-command)
                                 (list "acp")
                                 (when open (list "--open"))
+                                (mapcan (lambda (dir) (list "--with" dir)) with)
+                                (mapcan (lambda (dir) (list "--with-rw" dir)) with-rw)
                                 (list (expand-file-name (agent-shell-cwd))))
         :context-buffer buffer)))
    :install-instructions "Needs nix and ~/vc/smartly/agent-sandbox.nix."))
 
-(defun tesujimath/agent-shell-dirge-sandbox-start-agent (&optional open)
+(defun tesujimath/agent-shell-dirge-sandbox-start-agent (&optional ask)
   "Start dirge in the agent-sandbox.
-With prefix argument OPEN, allow the whole public internet."
+With prefix argument ASK, prompt for open network access and for extra
+repos to mount.  These are asked here rather than read from the project,
+because the agent can write to the project."
   (interactive "P")
-  (agent-shell--dwim :config (tesujimath/agent-shell-dirge-sandbox-make-agent-config open)
-                     :new-shell t))
+  (let* ((repos (remove (file-name-nondirectory (directory-file-name (agent-shell-cwd)))
+                        (tesujimath/agent-sandbox-repos)))
+         (open (and ask (y-or-n-p "Allow the whole public internet? ")))
+         (with (and ask (completing-read-multiple "Extra repos, read-only: " repos nil t)))
+         (with-rw (and ask (completing-read-multiple
+                            "Extra repos, writable: " (seq-difference repos with) nil t)))
+         (expand (lambda (names)
+                   (mapcar (lambda (name) (expand-file-name name tesujimath/agent-sandbox-root))
+                           names))))
+    (agent-shell--dwim :config (tesujimath/agent-shell-dirge-sandbox-make-agent-config
+                                open (funcall expand with) (funcall expand with-rw))
+                       :new-shell t)))
 
 (with-eval-after-load 'agent-shell
   (add-to-list 'agent-shell-agent-configs
