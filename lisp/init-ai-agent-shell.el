@@ -52,5 +52,7 @@
   (setq agent-recall-search-function 'consult-ripgrep)
   (setq agent-recall-browse-sort 'modified-desc))
 
+(require 'init-ai-agent-shell-sandbox)
+
 (provide 'init-ai-agent-shell)
 ;;; init-ai-agent-shell.el ends here
